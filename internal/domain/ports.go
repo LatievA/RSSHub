@@ -12,3 +12,7 @@ type Aggregator interface {
 	SetInterval(d time.Duration) // Dynamically changes fetch interval
 	Resize(workers int) error    // Dynamically resizes worker pool
 }
+
+type Repository interface {
+	
+}

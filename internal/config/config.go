@@ -3,8 +3,8 @@ package config
 import (
 	"log"
 	"os"
-	"time"
 	"strconv"
+	"time"
 )
 
 type Config struct {
@@ -15,7 +15,6 @@ type Config struct {
 	DBUser         string
 	DBPassword     string
 	DBName         string
-	LogLevel       string
 	FetchBatchSize int
 }
 
@@ -44,7 +43,6 @@ func LoadConfig() *Config {
 		DBUser:         getEnv("POSTGRES_USER", "postgres"),
 		DBPassword:     getEnv("POSTGRES_PASSWORD", "changeme"),
 		DBName:         getEnv("POSTGRES_DBNAME", "rsshub"),
-		LogLevel:       getEnv("LOG_LEVEL", "info"),
 		FetchBatchSize: batchSize,
 	}
 }
