@@ -15,5 +15,5 @@ func main() {
 	if err != nil {
 		slog.Error(err.Error())
 	}
-	defer db.Close()
+	defer db.Stop()
 }

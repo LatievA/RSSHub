@@ -33,4 +33,6 @@ type Repository interface {
 	FetchArticles()
 
 	ListFeedArticles()
+
+	Stop() error
 }
