@@ -2,6 +2,7 @@ package db
 
 import (
 	"RSSHub/internal/config"
+	"RSSHub/internal/domain"
 	"database/sql"
 	"fmt"
 
@@ -12,7 +13,7 @@ type Postgres struct {
 	db *sql.DB
 }
 
-func NewPostgresDB(config *config.Config) (*Postgres, error) { // rewrite using interface
+func NewPostgresDB(config *config.Config) (domain.Repository, error) { // rewrite using interface
 	dsn := fmt.Sprintf(
 		"host=%s port=%s user=%s password=%s dbname=%s sslmode=disable",
 		config.DBHost, config.DBPort, config.DBUser, config.DBPassword, config.DBName,
@@ -30,6 +31,16 @@ func NewPostgresDB(config *config.Config) (*Postgres, error) { // rewrite using 
 	return &Postgres{db: db}, nil
 }
 
-func (p *Postgres) Close() error {
+func (p *Postgres) AddFeed() {}
+
+func (p *Postgres) ListFeeds() {}
+
+func (p *Postgres) DeleteFeed() {}
+
+func (p *Postgres) FetchArticles() {}
+
+func (p *Postgres) ListFeedArticles() {}
+
+func (p *Postgres) Stop() error {
 	return p.db.Close()
 }
