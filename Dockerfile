@@ -9,7 +9,7 @@ RUN go mod download
 
 COPY . .
 
-RUN go build -o RSSHub .
+RUN go build -o RSSHub ./cmd
 
 FROM alpine:3.20
 
