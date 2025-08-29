@@ -1,0 +1,36 @@
+services:
+  RSSHub:
+    build: 
+      context: .
+    container_name: RSSHub
+    ports:
+      - "8400:8400"
+    environment:
+      - DB_HOST=db
+      - DB_USER=postgres
+      - DB_PASS=secret
+    depends_on:
+      - db
+    networks:
+      - RSSHub-network
+
+  db:
+    image: postgres:16
+    container_name: my_db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret
+      POSTGRES_DB: mydb
+    volumes:
+      - ./migrations/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - RSSHub-network
+
+networks:
+  RSSHub-network:
+    driver: bridge
+
+volumes:
+  db_data:
