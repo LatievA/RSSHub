@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"RSSHub/internal/parser"
 	"context"
 	"time"
 )
@@ -8,7 +9,7 @@ import (
 type Aggregator interface {
 	Start(ctx context.Context) error // Starts background feed polling
 
-	Stop() error                     // Graceful shutdown
+	Stop() error // Graceful shutdown
 
 	SetInterval(d time.Duration) // Dynamically changes fetch interval
 
@@ -24,15 +25,15 @@ type Aggregator interface {
 }
 
 type Repository interface {
-	AddFeed()
+	AddFeed(name, url string) error
 
-	ListFeeds()
+	ListFeeds() ([]Feed, error)
 
-	DeleteFeed()
+	DeleteFeed(name string) error
 
-	FetchArticles()
+	FetchArticles(feed *parser.RSSFeed) error
 
-	ListFeedArticles()
+	ListFeedArticles(name string) ([]Article, error) 
 
 	Stop() error
 }
