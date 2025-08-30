@@ -3,24 +3,41 @@ package main
 import (
 	"RSSHub/adapter/db"
 	"RSSHub/adapter/logger"
+	"RSSHub/internal/app"
+	"RSSHub/internal/cli"
 	"RSSHub/internal/config"
-	"context"
+	"fmt"
 	"log/slog"
 	"os"
-	"os/signal"
-	"syscall"
 )
 
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-
+	// Setup logger
 	logger.SetUpLogger()
-	config := config.LoadConfig()
-
-	db, err := db.NewPostgresDB(config) // rewrite using interface
+	
+	// Load configuration
+	cfg := config.LoadConfig()
+	
+	// Initialize database
+	repository, err := db.NewPostgresDB(cfg)
 	if err != nil {
-		slog.Error(err.Error())
+		slog.Error("Failed to initialize database", "error", err)
+		os.Exit(1)
 	}
-	defer db.Stop()
+	defer repository.Stop()
+	
+	// Initialize aggregator with worker system
+	aggregator := app.NewAggregator(cfg, repository)
+	
+	// Initialize CLI runner
+	runner := cli.NewRunner(aggregator)
+	
+	// Get command line arguments (skip program name)
+	args := os.Args[1:]
+	
+	// Run the CLI command
+	if err := runner.Run(args); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
 }
