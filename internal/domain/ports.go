@@ -30,11 +30,15 @@ type Repository interface {
 
 	ListFeeds() ([]Feed, error)
 
+	GetPrioritizedFeeds(limit int) ([]Feed, error)
+
 	DeleteFeed(name string) error
 
-	FetchArticles(feed *parser.RSSFeed) error
+	FetchArticles(feed *parser.RSSFeed, feedName string) error
 
 	ListFeedArticles(name string) ([]Article, error)
+
+	UpdateFeedTimestamp(name string) error
 
 	Stop() error
 }

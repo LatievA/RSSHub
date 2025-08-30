@@ -73,6 +73,37 @@ func (p *Postgres) ListFeeds() ([]domain.Feed, error) {
 	return feeds, nil
 }
 
+// GetPrioritizedFeeds returns feeds ordered by last update time (oldest first)
+func (p *Postgres) GetPrioritizedFeeds(limit int) ([]domain.Feed, error) {
+	query := `
+		SELECT name, url, created_at 
+		FROM feeds 
+		ORDER BY updated_at ASC, created_at ASC
+		LIMIT $1
+	`
+	
+	rows, err := p.db.Query(query, limit)
+	if err != nil {
+		return nil, fmt.Errorf("failed to query prioritized feeds: %w", err)
+	}
+	defer rows.Close()
+	
+	var feeds []domain.Feed
+	for rows.Next() {
+		var feed domain.Feed
+		if err := rows.Scan(&feed.Title, &feed.Link, &feed.CreationDate); err != nil {
+			return nil, fmt.Errorf("failed to scan feed row: %w", err)
+		}
+		feeds = append(feeds, feed)
+	}
+	
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error iterating feed rows: %w", err)
+	}
+	
+	return feeds, nil
+}
+
 func (p *Postgres) DeleteFeed(name string) error {
 	// First delete associated articles (due to foreign key constraint)
 	deleteArticlesQuery := `
@@ -107,14 +138,14 @@ func (p *Postgres) DeleteFeed(name string) error {
 	return nil
 }
 
-func (p *Postgres) FetchArticles(feed *parser.RSSFeed) error {
+func (p *Postgres) FetchArticles(feed *parser.RSSFeed, feedName string) error {
 	// First, get the feed ID
 	var feedID int
 	getFeedIDQuery := `SELECT id FROM feeds WHERE name = $1`
-	err := p.db.QueryRow(getFeedIDQuery, feed.Channel.Title).Scan(&feedID)
+	err := p.db.QueryRow(getFeedIDQuery, feedName).Scan(&feedID)
 	if err != nil {
 		if err == sql.ErrNoRows {
-			return fmt.Errorf("feed not found: %s", feed.Channel.Title)
+			return fmt.Errorf("feed not found: %s", feedName)
 		}
 		return fmt.Errorf("failed to get feed ID: %w", err)
 	}
@@ -190,6 +221,18 @@ func (p *Postgres) ListFeedArticles(name string) ([]domain.Article, error) {
 	}
 	
 	return articles, nil
+}
+
+// UpdateFeedTimestamp updates the updated_at timestamp for a feed
+func (p *Postgres) UpdateFeedTimestamp(name string) error {
+	query := `UPDATE feeds SET updated_at = CURRENT_TIMESTAMP WHERE name = $1`
+	
+	_, err := p.db.Exec(query, name)
+	if err != nil {
+		return fmt.Errorf("failed to update feed timestamp: %w", err)
+	}
+	
+	return nil
 }
 
 func (p *Postgres) Stop() error {
