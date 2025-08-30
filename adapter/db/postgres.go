@@ -60,7 +60,7 @@ func (p *Postgres) ListFeeds() ([]domain.Feed, error) {
 	var feeds []domain.Feed
 	for rows.Next() {
 		var feed domain.Feed
-		if err := rows.Scan(&feed.Title, &feed.Link, &feed.CreationDate); err != nil {
+		if err := rows.Scan(&feed.Name, &feed.URL, &feed.CreatedAt); err != nil {
 			return nil, fmt.Errorf("failed to scan feed row: %w", err)
 		}
 		feeds = append(feeds, feed)
@@ -91,7 +91,7 @@ func (p *Postgres) GetPrioritizedFeeds(limit int) ([]domain.Feed, error) {
 	var feeds []domain.Feed
 	for rows.Next() {
 		var feed domain.Feed
-		if err := rows.Scan(&feed.Title, &feed.Link, &feed.CreationDate); err != nil {
+		if err := rows.Scan(&feed.Name, &feed.URL, &feed.CreatedAt); err != nil {
 			return nil, fmt.Errorf("failed to scan feed row: %w", err)
 		}
 		feeds = append(feeds, feed)
@@ -150,10 +150,11 @@ func (p *Postgres) FetchArticles(feed *parser.RSSFeed, feedName string) error {
 		return fmt.Errorf("failed to get feed ID: %w", err)
 	}
 	
-	// Insert articles for this feed
+	// Insert articles for this feed with deduplication
 	insertArticleQuery := `
 		INSERT INTO articles (title, link, description, published_at, feed_id, created_at, updated_at)
 		VALUES ($1, $2, $3, $4, $5, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
+		ON CONFLICT (link, feed_id) DO NOTHING
 	`
 	
 	for _, item := range feed.Channel.Item {

@@ -106,9 +106,9 @@ func (a *Aggregator) ListFeeds(num int) error {
 	
 	for i := 0; i < displayCount; i++ {
 		feed := feeds[i]
-		fmt.Printf("%d. Name: %s\n", i+1, feed.Title)
-		fmt.Printf("   URL: %s\n", feed.Link)
-		fmt.Printf("   Added: %s\n", feed.CreationDate.Format("2006-01-02 15:04"))
+		fmt.Printf("%d. Name: %s\n", i+1, feed.Name)
+		fmt.Printf("   URL: %s\n", feed.URL)
+		fmt.Printf("   Added: %s\n", feed.CreatedAt.Format("2006-01-02 15:04"))
 		fmt.Println()
 	}
 	

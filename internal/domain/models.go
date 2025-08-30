@@ -3,9 +3,9 @@ package domain
 import "time"
 
 type Feed struct {
-	Title        string
-	Link         string
-	CreationDate time.Time
+	Name         string    // Feed name (matches database 'name' field)
+	URL          string    // Feed URL (matches database 'url' field)
+	CreatedAt    time.Time // Creation timestamp (matches database 'created_at' field)
 }
 
 type Article struct {

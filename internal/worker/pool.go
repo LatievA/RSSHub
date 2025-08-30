@@ -270,8 +270,8 @@ func (wp *WorkerPool) fetchFeedsFromDB() {
 	// Send jobs to workers (non-blocking with timeout)
 	for _, feed := range feeds {
 		job := FeedJob{
-			Name: feed.Title, // Using Title as Name from domain.Feed
-			URL:  feed.Link,  // Using Link as URL from domain.Feed
+			Name: feed.Name, // Using Name from domain.Feed
+			URL:  feed.URL,  // Using URL from domain.Feed
 		}
 		
 		select {

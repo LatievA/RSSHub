@@ -18,7 +18,8 @@ CREATE TABLE IF NOT EXISTS articles (
     feed_id INTEGER,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (feed_id) REFERENCES feeds (id)
+    FOREIGN KEY (feed_id) REFERENCES feeds (id),
+    UNIQUE (link, feed_id)
 );
 CREATE INDEX IF NOT EXISTS idx_articles_feed_id ON articles (feed_id);
 CREATE INDEX IF NOT EXISTS idx_articles_updated_at ON articles (updated_at);
