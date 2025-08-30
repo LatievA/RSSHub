@@ -1,4 +1,4 @@
-package main
+package cmd 
 
 import (
 	"RSSHub/adapter/db"
@@ -11,7 +11,7 @@ import (
 	"os"
 )
 
-func main() {
+func RunApp() {
 	// Setup logger
 	logger.SetUpLogger()
 	
