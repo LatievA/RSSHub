@@ -1,11 +1,12 @@
 package worker
 
 import (
-	"RSSHub/internal/domain"
 	"context"
 	"fmt"
 	"sync"
 	"time"
+
+	"RSSHub/internal/domain"
 )
 
 // Aggregator implements the domain.Aggregator interface using a worker pool
@@ -29,10 +30,10 @@ func NewAggregator(workerCount int, interval time.Duration, batchSize int, repo 
 func (a *Aggregator) Start(ctx context.Context) error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	
+
 	// Create a context that we can cancel for shutdown
 	a.ctx, a.cancel = context.WithCancel(ctx)
-	
+
 	return a.workerPool.Start(a.ctx)
 }
 
@@ -40,25 +41,25 @@ func (a *Aggregator) Start(ctx context.Context) error {
 func (a *Aggregator) Stop(stop context.CancelFunc, wg *sync.WaitGroup) error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
-	
+
 	// If we have our own cancel function, use it
 	if a.cancel != nil {
 		a.cancel()
 	}
-	
+
 	// If an external cancel function is provided, use it too
 	if stop != nil {
 		stop()
 	}
-	
+
 	// Stop the worker pool
 	err := a.workerPool.Stop()
-	
+
 	// If a wait group is provided, mark this task as done
 	if wg != nil {
 		wg.Done()
 	}
-	
+
 	return err
 }
 
@@ -66,7 +67,7 @@ func (a *Aggregator) Stop(stop context.CancelFunc, wg *sync.WaitGroup) error {
 func (a *Aggregator) SetInterval(d time.Duration) error {
 	a.mu.RLock()
 	defer a.mu.RUnlock()
-	
+
 	return a.workerPool.SetInterval(d)
 }
 
@@ -74,7 +75,7 @@ func (a *Aggregator) SetInterval(d time.Duration) error {
 func (a *Aggregator) Resize(workers int) error {
 	a.mu.RLock()
 	defer a.mu.RUnlock()
-	
+
 	return a.workerPool.Resize(workers)
 }
 
@@ -89,21 +90,21 @@ func (a *Aggregator) ListFeeds(num int) error {
 	if err != nil {
 		return fmt.Errorf("failed to list feeds: %w", err)
 	}
-	
+
 	if len(feeds) == 0 {
 		fmt.Println("No feeds found.")
 		return nil
 	}
-	
+
 	fmt.Println("# Available RSS Feeds")
 	fmt.Println()
-	
+
 	// Limit the number of feeds displayed
 	displayCount := len(feeds)
 	if num > 0 && num < len(feeds) {
 		displayCount = num
 	}
-	
+
 	for i := 0; i < displayCount; i++ {
 		feed := feeds[i]
 		fmt.Printf("%d. Name: %s\n", i+1, feed.Name)
@@ -111,7 +112,7 @@ func (a *Aggregator) ListFeeds(num int) error {
 		fmt.Printf("   Added: %s\n", feed.CreatedAt.Format("2006-01-02 15:04"))
 		fmt.Println()
 	}
-	
+
 	return nil
 }
 
@@ -126,15 +127,15 @@ func (a *Aggregator) ListArticles(feedName string, num int) error {
 	if err != nil {
 		return fmt.Errorf("failed to list articles for feed %s: %w", feedName, err)
 	}
-	
+
 	if len(articles) == 0 {
 		fmt.Printf("No articles found for feed: %s\n", feedName)
 		return nil
 	}
-	
+
 	fmt.Printf("Feed: %s\n", feedName)
 	fmt.Println()
-	
+
 	// Default to 3 articles if num is not specified or is 0
 	displayCount := 3
 	if num > 0 {
@@ -143,16 +144,16 @@ func (a *Aggregator) ListArticles(feedName string, num int) error {
 	if displayCount > len(articles) {
 		displayCount = len(articles)
 	}
-	
+
 	for i := 0; i < displayCount; i++ {
 		article := articles[i]
-		fmt.Printf("%d. [%s] %s\n", i+1, 
-			article.PublishedAt.Format("2006-01-02"), 
+		fmt.Printf("%d. [%s] %s\n", i+1,
+			article.PublishedAt.Format("2006-01-02"),
 			article.Title)
 		fmt.Printf("   %s\n", article.Link)
 		fmt.Println()
 	}
-	
+
 	return nil
 }
 
@@ -160,6 +161,6 @@ func (a *Aggregator) ListArticles(feedName string, num int) error {
 func (a *Aggregator) IsRunning() bool {
 	a.mu.RLock()
 	defer a.mu.RUnlock()
-	
+
 	return a.workerPool.IsRunning()
 }

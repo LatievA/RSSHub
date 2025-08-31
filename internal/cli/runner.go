@@ -1,9 +1,10 @@
 package cli
 
 import (
-	"RSSHub/internal/domain"
 	"fmt"
 	"os"
+
+	"RSSHub/internal/domain"
 )
 
 // Command interface for all CLI commands
@@ -23,7 +24,7 @@ func NewRunner(aggregator domain.Aggregator) *Runner {
 		aggregator: aggregator,
 		commands:   make(map[string]Command),
 	}
-	
+
 	// Register all commands
 	runner.commands["add"] = NewAddCommand(aggregator)
 	runner.commands["fetch"] = NewFetchCommand(aggregator)
@@ -32,7 +33,7 @@ func NewRunner(aggregator domain.Aggregator) *Runner {
 	runner.commands["articles"] = NewArticlesCommand(aggregator)
 	runner.commands["set-interval"] = NewSetIntervalCommand(aggregator)
 	runner.commands["set-workers"] = NewSetWorkersCommand(aggregator)
-	
+
 	return runner
 }
 
@@ -42,22 +43,22 @@ func (r *Runner) Run(args []string) error {
 		r.printHelp()
 		return nil
 	}
-	
+
 	// Handle help flags
 	if args[0] == "--help" || args[0] == "-h" || args[0] == "help" {
 		r.printHelp()
 		return nil
 	}
-	
+
 	// Get the command
 	commandName := args[0]
 	commandArgs := args[1:]
-	
+
 	// Find and execute the command
 	if command, exists := r.commands[commandName]; exists {
 		return command.Execute(commandArgs)
 	}
-	
+
 	// Unknown command
 	fmt.Fprintf(os.Stderr, "Unknown command: %s\n\n", commandName)
 	r.printHelp()

@@ -1,10 +1,11 @@
 package domain
 
 import (
-	"RSSHub/internal/parser"
 	"context"
 	"sync"
 	"time"
+
+	"RSSHub/internal/parser"
 )
 
 type Aggregator interface {

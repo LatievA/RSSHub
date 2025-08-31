@@ -1,10 +1,11 @@
 package cli
 
 import (
-	"RSSHub/internal/domain"
 	"fmt"
 	"os"
 	"strconv"
+
+	"RSSHub/internal/domain"
 )
 
 // ArticlesCommand handles showing articles from RSS feeds
@@ -23,7 +24,7 @@ func NewArticlesCommand(aggregator domain.Aggregator) *ArticlesCommand {
 func (cmd *ArticlesCommand) Execute(args []string) error {
 	var feedName string
 	var num int = 3 // Default: show 3 articles
-	
+
 	// Parse command line arguments
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
@@ -53,18 +54,18 @@ func (cmd *ArticlesCommand) Execute(args []string) error {
 			fmt.Fprintf(os.Stderr, "Warning: unknown argument %s\n", args[i])
 		}
 	}
-	
+
 	// Validate required arguments
 	if feedName == "" {
 		fmt.Fprintf(os.Stderr, "Error: --feed-name is required\n")
 		fmt.Fprintf(os.Stderr, "Usage: rsshub articles --feed-name <feed-name> [--num <number>]\n")
 		return fmt.Errorf("missing required argument: --feed-name")
 	}
-	
+
 	// Show articles using the aggregator
 	if err := cmd.aggregator.ListArticles(feedName, num); err != nil {
 		return fmt.Errorf("failed to list articles: %w", err)
 	}
-	
+
 	return nil
 }

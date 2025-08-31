@@ -1,10 +1,11 @@
 package cli
 
 import (
-	"RSSHub/internal/domain"
 	"fmt"
 	"os"
 	"strings"
+
+	"RSSHub/internal/domain"
 )
 
 // AddCommand handles adding new RSS feeds
@@ -22,7 +23,7 @@ func NewAddCommand(aggregator domain.Aggregator) *AddCommand {
 // Execute handles the add command execution
 func (cmd *AddCommand) Execute(args []string) error {
 	var name, url string
-	
+
 	// Parse command line arguments
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
@@ -42,32 +43,32 @@ func (cmd *AddCommand) Execute(args []string) error {
 			}
 		}
 	}
-	
+
 	// Validate required arguments
 	if name == "" {
 		fmt.Fprintf(os.Stderr, "Error: --name is required\n")
 		fmt.Fprintf(os.Stderr, "Usage: rsshub add --name <feed-name> --url <feed-url>\n")
 		return fmt.Errorf("missing required argument: --name")
 	}
-	
+
 	if url == "" {
 		fmt.Fprintf(os.Stderr, "Error: --url is required\n")
 		fmt.Fprintf(os.Stderr, "Usage: rsshub add --name <feed-name> --url <feed-url>\n")
 		return fmt.Errorf("missing required argument: --url")
 	}
-	
+
 	// Validate URL format (basic check)
 	if !strings.HasPrefix(url, "http://") && !strings.HasPrefix(url, "https://") {
 		return fmt.Errorf("invalid URL format: %s (must start with http:// or https://)", url)
 	}
-	
+
 	// Add the feed using the aggregator
 	if err := cmd.aggregator.AddFeed(name, url); err != nil {
 		return fmt.Errorf("failed to add feed: %w", err)
 	}
-	
+
 	fmt.Printf("Successfully added RSS feed: %s\n", name)
 	fmt.Printf("URL: %s\n", url)
-	
+
 	return nil
 }

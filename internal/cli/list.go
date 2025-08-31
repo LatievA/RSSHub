@@ -1,10 +1,11 @@
 package cli
 
 import (
-	"RSSHub/internal/domain"
 	"fmt"
 	"os"
 	"strconv"
+
+	"RSSHub/internal/domain"
 )
 
 // ListCommand handles listing RSS feeds
@@ -22,7 +23,7 @@ func NewListCommand(aggregator domain.Aggregator) *ListCommand {
 // Execute handles the list command execution
 func (cmd *ListCommand) Execute(args []string) error {
 	var num int = 0 // Default: show all feeds
-	
+
 	// Parse command line arguments
 	for i := 0; i < len(args); i++ {
 		switch args[i] {
@@ -45,11 +46,11 @@ func (cmd *ListCommand) Execute(args []string) error {
 			fmt.Fprintf(os.Stderr, "Warning: unknown argument %s\n", args[i])
 		}
 	}
-	
+
 	// List feeds using the aggregator
 	if err := cmd.aggregator.ListFeeds(num); err != nil {
 		return fmt.Errorf("failed to list feeds: %w", err)
 	}
-	
+
 	return nil
 }

@@ -16,8 +16,9 @@ FROM alpine:3.20
 RUN adduser -D appuser
 USER appuser
 
-COPY --from=builder /app/RSSHub /RSSHub
+COPY --from=builder /app/RSSHub /usr/local/bin/rsshub
 
 EXPOSE 8400
 
-CMD ["./RSSHub"]
+ENTRYPOINT ["/usr/local/bin/rsshub"]
+CMD ["fetch"]

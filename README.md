@@ -1,5 +1,8 @@
 # RSSHub
 
+## How to run cmd commands in Docker
+- docker-compose run --rm rsshub add --name "bbc-world" --url "https://feeds.bbci.co.uk/news/world/rss.xml"
+
 ## RSSHub CLI Commands
 
 ### 1. `rsshub add --name <name> --url <url>`

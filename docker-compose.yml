@@ -1,18 +1,27 @@
 services:
-  RSSHub:
+  rsshub:
     build: 
       context: .
-    container_name: RSSHub
+    container_name: rsshub
     ports:
       - "8400:8400"
     environment:
-      - DB_HOST=db
-      - DB_USER=postgres
-      - DB_PASS=secret
+      - POSTGRES_HOST=db
+      - POSTGRES_PORT=5432
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=secret
+      - POSTGRES_DBNAME=mydb
+      - CLI_APP_TIMER_INTERVAL=3m
+      - CLI_APP_WORKERS_COUNT=3
+      - FETCH_BATCH_SIZE=10
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    volumes:
+      - ipc_socket:/tmp
     networks:
       - RSSHub-network
+    restart: unless-stopped
 
   db:
     image: postgres:16
@@ -22,11 +31,18 @@ services:
       POSTGRES_PASSWORD: secret
       POSTGRES_DB: mydb
     volumes:
-      - ./migrations/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./adapter/db/migrations/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/postgresql/data
     ports:
       - "5432:5432"
     networks:
       - RSSHub-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d mydb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
 
 networks:
   RSSHub-network:
@@ -34,3 +50,4 @@ networks:
 
 volumes:
   db_data:
+  ipc_socket:
