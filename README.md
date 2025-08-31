@@ -1,5 +1,9 @@
 # RSSHub
 
+## How to run cli commands locally
+- ./run-local.sh fetch
+- ./run-local.sh add --name "bbc" --url "some url"
+
 ## How to run cmd commands in Docker
 - docker-compose run --rm rsshub add --name "bbc-world" --url "https://feeds.bbci.co.uk/news/world/rss.xml"
 
