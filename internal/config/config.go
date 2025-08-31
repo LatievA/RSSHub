@@ -38,11 +38,11 @@ func LoadConfig() *Config {
 	return &Config{
 		Interval:       interval,
 		Workers:        workers,
-		DBHost:         getEnv("POSTGRES_HOST", "localhost"),
+		DBHost:         getEnv("POSTGRES_HOST", "db"),
 		DBPort:         getEnv("POSTGRES_PORT", "5432"),
 		DBUser:         getEnv("POSTGRES_USER", "postgres"),
-		DBPassword:     getEnv("POSTGRES_PASSWORD", "changeme"),
-		DBName:         getEnv("POSTGRES_DBNAME", "rsshub"),
+		DBPassword:     getEnv("POSTGRES_PASSWORD", "secret"),
+		DBName:         getEnv("POSTGRES_DBNAME", "mydb"),
 		FetchBatchSize: batchSize,
 	}
 }

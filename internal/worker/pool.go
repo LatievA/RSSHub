@@ -39,9 +39,10 @@ type WorkerPool struct {
 	ticker        *time.Ticker
 
 	// State management
-	isRunning int32 // Use atomic for thread-safe access
-	workersMu sync.RWMutex
-	workers   []context.CancelFunc
+	isRunning    int32 // Use atomic for thread-safe access
+	workersMu    sync.RWMutex
+	workers      []context.CancelFunc
+	shuttingDown int32 // Use atomic to indicate shutdown state
 }
 
 // NewWorkerPool creates a new worker pool with the specified configuration
@@ -107,13 +108,19 @@ func (wp *WorkerPool) Stop() error {
 	// Wait for all workers to finish
 	wp.workerWG.Wait()
 
-	// Close jobs channel safely
-	select {
-	case <-wp.jobsChan:
-		// Drain any remaining jobs
-	default:
-	}
-	close(wp.jobsChan)
+	// Close jobs channel safely after all workers are done
+	go func() {
+		// Drain any remaining jobs before closing
+		for {
+			select {
+			case <-wp.jobsChan:
+				// Continue draining
+			default:
+				close(wp.jobsChan)
+				return
+			}
+		}
+	}()
 
 	wp.logger.Println("Graceful shutdown: aggregator stopped")
 	return nil
